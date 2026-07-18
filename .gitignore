@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.claude/
+
+# Uploaded student photos stay local (privacy) - keep the folder via .gitkeep
+static/uploads/*
+!static/uploads/.gitkeep

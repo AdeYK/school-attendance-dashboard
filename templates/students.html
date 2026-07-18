@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Students</h1>
+
+<div class="card">
+  <h2>Add a Student</h2>
+  <form method="POST" action="{{ url_for('add_student') }}" enctype="multipart/form-data" class="add-student-form">
+    <div class="form-row">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" placeholder="e.g. Ada Lovelace" required>
+    </div>
+    <div class="form-row">
+      <label for="class">Class</label>
+      <input type="text" id="class" name="class" list="classList" placeholder="e.g. Grade 8 - Blue" required>
+      <datalist id="classList">
+        {% for c in classes %}<option value="{{ c }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="form-row">
+      <label for="photo">Photo (optional)</label>
+      <input type="file" id="photo" name="photo" accept="image/*">
+    </div>
+    <button type="submit" class="btn btn-primary">Add Student</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>All Students</h2>
+  {% if students %}
+  <div class="student-grid">
+    {% for s in students %}
+    <div class="student-card">
+      {% if s.photo %}
+        <img class="avatar avatar-lg" src="{{ url_for('static', filename='uploads/' + s.photo) }}" alt="{{ s.name }}">
+      {% else %}
+        <div class="avatar avatar-lg avatar-initials">{{ s.name[0]|upper }}</div>
+      {% endif %}
+      <strong>{{ s.name }}</strong>
+      <span class="muted">{{ s["class"] }}</span>
+      <span class="badge badge-present">{{ s.attendance_pct }}% attendance</span>
+
+      <div class="points-row">
+        <button class="btn-point good" data-id="{{ s.student_id }}" data-kind="good">
+          👍 <span class="good-count">{{ s.good_points }}</span>
+        </button>
+        <button class="btn-point bad" data-id="{{ s.student_id }}" data-kind="bad">
+          👎 <span class="bad-count">{{ s.bad_points }}</span>
+        </button>
+      </div>
+
+      <form method="POST" action="{{ url_for('delete_student', student_id=s.student_id) }}" class="delete-form"
+            onsubmit="return confirm('Remove {{ s.name }}?');">
+        <button type="submit" class="btn-text-danger">Remove</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-note">No students added yet. Use the form above to add your first student.</p>
+  {% endif %}
+</div>
+{% endblock %}

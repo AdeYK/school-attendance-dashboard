@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Attendance{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Dashboard</h1>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-value" id="stat-total-students">{{ total_students }}</span>
+    <span class="stat-label">Total Students</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value" id="stat-total-present">{{ total_present }}</span>
+    <span class="stat-label">Total Attendance (Present)</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value" id="stat-pct">{{ attendance_pct }}%</span>
+    <span class="stat-label">Overall Attendance %</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value" id="stat-today">{{ today_records|selectattr("status","equalto","Present")|list|length }}/{{ today_records|length }}</span>
+    <span class="stat-label">Present Today</span>
+  </div>
+</section>
+<p class="live-note">🔴 Live &mdash; updates automatically every few seconds (last refresh: <span id="stat-updated">just now</span>)</p>
+
+<section class="grid-2">
+  <div class="card">
+    <h2>Today's Attendance &middot; {{ today_str }}</h2>
+    {% if today_records %}
+    <table class="data-table">
+      <thead><tr><th>Student</th><th>Class</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in today_records %}
+        <tr>
+          <td>{{ r.name }}</td>
+          <td>{{ r["class"] }}</td>
+          <td><span class="badge {{ 'badge-present' if r.status == 'Present' else 'badge-absent' }}">{{ r.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty-note">No attendance marked for today yet. Go to <a href="{{ url_for('attendance_form') }}">Mark Attendance</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Weekly Attendance</h2>
+    <table class="data-table">
+      <thead><tr><th>Day</th><th>Present</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for w in weekly %}
+        <tr>
+          <td>{{ w.day }} <small>{{ w.date }}</small></td>
+          <td>{{ w.present }}</td>
+          <td>{{ w.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card chart-card">
+    <h2>Present vs Absent</h2>
+    <img src="{{ url_for('chart_pie') }}?t={{ cache_bust }}" alt="Pie chart of present vs absent" class="chart-img" id="pieChart">
+  </div>
+  <div class="card chart-card">
+    <h2>Weekly Attendance Chart</h2>
+    <img src="{{ url_for('chart_weekly') }}?t={{ cache_bust }}" alt="Bar chart of weekly attendance" class="chart-img" id="weeklyChart">
+  </div>
+</section>
+
+<section class="card chart-card">
+  <h2>Attendance % by Class</h2>
+  <img src="{{ url_for('chart_class_bar') }}?t={{ cache_bust }}" alt="Bar chart of attendance percentage by class" class="chart-img wide" id="classChart">
+</section>
+
+<section class="card">
+  <h2>🏆 Top 5 Students (Best Attendance)</h2>
+  {% if top5 %}
+  <div class="top5-grid">
+    {% for s in top5 %}
+    <div class="top5-card">
+      <span class="rank">#{{ loop.index }}</span>
+      {% if s.photo %}
+        <img class="avatar" src="{{ url_for('static', filename='uploads/' + s.photo) }}" alt="{{ s.name }}">
+      {% else %}
+        <div class="avatar avatar-initials">{{ s.name[0]|upper }}</div>
+      {% endif %}
+      <strong>{{ s.name }}</strong>
+      <span class="muted">{{ s["class"] }}</span>
+      <span class="badge badge-present">{{ s.pct }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-note">No attendance data yet, so no rankings to show.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>startLiveUpdates();</script>
+{% endblock %}

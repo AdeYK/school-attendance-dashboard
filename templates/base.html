@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}School Attendance Dashboard{% endblock %}</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="{{ url_for('dashboard') }}" class="brand">🎓 Attendance Dashboard</a>
+  <nav class="nav-links">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+    <a href="{{ url_for('attendance_form') }}" class="{{ 'active' if request.endpoint == 'attendance_form' else '' }}">Mark Attendance</a>
+    <a href="{{ url_for('students_page') }}" class="{{ 'active' if request.endpoint == 'students_page' else '' }}">Students</a>
+  </nav>
+  <button id="settingsBtn" class="icon-btn" title="Customize background">🎨</button>
+</header>
+
+<div id="settingsPanel" class="settings-panel hidden">
+  <h3>Customize Background</h3>
+
+  <label class="settings-label">Pick a color</label>
+  <input type="color" id="bgColorPicker" value="#eef2ff">
+
+  <label class="settings-label">Or a gradient preset</label>
+  <div class="preset-row">
+    <button class="preset" data-bg="linear-gradient(135deg,#a8edea,#fed6e3)"></button>
+    <button class="preset" data-bg="linear-gradient(135deg,#fddb92,#d1fdff)"></button>
+    <button class="preset" data-bg="linear-gradient(135deg,#c2e9fb,#a1c4fd)"></button>
+    <button class="preset" data-bg="linear-gradient(135deg,#d4fc79,#96e6a1)"></button>
+    <button class="preset" data-bg="linear-gradient(135deg,#ffecd2,#fcb69f)"></button>
+    <button class="preset" data-bg="linear-gradient(135deg,#e0c3fc,#8ec5fc)"></button>
+  </div>
+
+  <label class="settings-label">Or upload your own image</label>
+  <input type="file" id="bgImageUpload" accept="image/*">
+
+  <button id="resetBgBtn" class="btn btn-secondary small">Reset to default</button>
+</div>
+
+<main class="container">
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">Made with Flask, Pandas &amp; Matplotlib 💙</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

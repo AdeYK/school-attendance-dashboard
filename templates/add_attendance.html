@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Mark Attendance</h1>
+
+<div class="card">
+  <form method="GET" action="{{ url_for('attendance_form') }}" class="filter-form" id="filterForm">
+    <div class="form-row">
+      <label for="classSelect">Class</label>
+      <select name="class" id="classSelect" onchange="document.getElementById('filterForm').submit()">
+        {% if not classes %}
+          <option value="">No classes yet - add students first</option>
+        {% endif %}
+        {% for c in classes %}
+          <option value="{{ c }}" {{ 'selected' if c == selected_class else '' }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="dateSelect">Date</label>
+      <input type="date" name="date" id="dateSelect" value="{{ selected_date }}" onchange="document.getElementById('filterForm').submit()">
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  {% if not classes %}
+    <p class="empty-note">You need to add students before you can mark attendance. Go to <a href="{{ url_for('students_page') }}">Students</a>.</p>
+  {% elif not students %}
+    <p class="empty-note">No students found in this class.</p>
+  {% else %}
+  <form method="POST" action="{{ url_for('attendance_submit') }}">
+    <input type="hidden" name="class" value="{{ selected_class }}">
+    <input type="hidden" name="date" value="{{ selected_date }}">
+
+    <table class="data-table register-table">
+      <thead>
+        <tr><th>Student</th><th>Present</th><th>Absent</th></tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        {% set current = existing_map.get(s.student_id, "Present") %}
+        <tr>
+          <td class="student-cell">
+            {% if s.photo %}
+              <img class="avatar avatar-sm" src="{{ url_for('static', filename='uploads/' + s.photo) }}" alt="{{ s.name }}">
+            {% else %}
+              <div class="avatar avatar-sm avatar-initials">{{ s.name[0]|upper }}</div>
+            {% endif %}
+            {{ s.name }}
+          </td>
+          <td class="radio-cell">
+            <input type="radio" name="status_{{ s.student_id }}" value="Present" {{ 'checked' if current == 'Present' else '' }}>
+          </td>
+          <td class="radio-cell">
+            <input type="radio" name="status_{{ s.student_id }}" value="Absent" {{ 'checked' if current == 'Absent' else '' }}>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Save Attendance</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
